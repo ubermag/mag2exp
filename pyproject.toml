@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,7 +7,7 @@ name = "mag2exp"
 version = "0.64.0"
 description = "Simulate experimental measurements for magnetic materials"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 license = "BSD-3-Clause"
 license-files = ["LICENSE"]
 
@@ -43,17 +43,6 @@ dependencies = [
     "scipy>=1.6"
 ]
 
-[project.optional-dependencies]
-dev = [
-    "build",
-    "invoke",
-    "nbval",
-    "pre-commit",
-    "pytest-cov",
-    "twine",
-    "tomli; python_version < '3.11'",
-]
-
 [project.urls]
 homepage = "https://ubermag.github.io"
 documentation = "https://ubermag.github.io/documentation/mag2exp"
@@ -66,7 +55,6 @@ repository = "https://github.com/ubermag/mag2exp"
 omit = ["mag2exp/tests/*"]
 
 [tool.ruff.lint]
-ignore-init-module-imports = true  # do not remove unused imports in __init__ and warn instead
 select = [
     "B",   # flake8-bugbear
     "E",   # pycodestyle
@@ -120,3 +108,43 @@ about = """
 - the ability to perform "virtual" experiments,
 - the functionality to compare of real experimental results agaist simulated experiments.
 """
+
+[tool.pixi.workspace]
+channels = ["conda-forge"]
+platforms = ["linux-64", "osx-64", "osx-arm64", "win-64"]
+
+[tool.pixi.dependencies]
+oommf = "*"
+
+[tool.pixi.pypi-dependencies]
+mag2exp = { path = ".", editable = true }
+ubermagutil = { git = "https://github.com/ubermag/ubermagutil.git" }
+ubermagtable = { git = "https://github.com/ubermag/ubermagtable.git" }
+discretisedfield = { git = "https://github.com/ubermag/discretisedfield.git" }
+micromagneticmodel = { git = "https://github.com/ubermag/micromagneticmodel.git" }
+micromagneticdata = { git = "https://github.com/ubermag/micromagneticdata.git" }
+micromagnetictests = { git = "https://github.com/ubermag/micromagnetictests.git" }
+oommfc = { git = "https://github.com/ubermag/oommfc.git" }
+hvplot = "*"
+
+[tool.pixi.feature.oldest.dependencies]
+python = "3.11.*"
+
+[tool.pixi.feature.py314.dependencies]
+python = "3.14.*"
+
+[tool.pixi.feature.dev.dependencies]
+nbval = "*"
+pytest-cov = "*"
+pre-commit = "*"
+
+[tool.pixi.environments]
+default = ["py314", "dev"]
+oldest = ["oldest", "dev"]
+
+[tool.pixi.tasks]
+test = { depends-on = ["test-unit", "test-docs", "test-ipynb"] }
+test-unit = 'python -c "import sys, mag2exp; sys.exit(mag2exp.test())"'
+test-coverage = "pytest -v --cov mag2exp --cov-report xml"
+test-docs = "pytest -v --doctest-modules --ignore mag2exp/tests mag2exp"
+test-ipynb = "pytest -v --nbval --nbval-sanitize-with nbval.cfg docs"
