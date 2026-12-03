@@ -150,7 +150,7 @@ def test_fmr_returns_valid_arrays_2d(simulation_timedrive):
 
     expected_shape = (
         simulation_timedrive.n // 2 + 1,
-        *simulation_timedrive.m0.sel("z").array.shape,
+        *simulation_timedrive.m0.array.shape,
     )
     assert expected_shape == power.shape, "shape of power not as expected"
     assert expected_shape == phase.shape, "shape of phase not as expected"

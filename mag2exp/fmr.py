@@ -4,8 +4,6 @@ Module for calculation of ferromagnetic resonance related
 quantities.
 """
 
-from typing import Optional
-
 import discretisedfield as df
 import micromagneticdata as mdata
 import numpy as np
@@ -14,7 +12,7 @@ import xarray as xr
 
 
 def ringdown(
-    drive: mdata.Drive, init_field: Optional[df.Field] = None
+    drive: mdata.Drive, init_field: df.Field | None = None
 ) -> tuple[xr.DataArray, xr.DataArray]:
     r"""
     Compute the Ferromagnetic Resonance (FMR) power and phase spectra
